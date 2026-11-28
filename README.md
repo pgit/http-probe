@@ -215,4 +215,15 @@ cmake --build --preset pinned
 ctest --preset pinned
 ```
 
-The tree is `build/`, with clang, libc++, OpenSSL and Capy and Corosio as the runtime.
+The tree is `build/`, with clang, libc++, OpenSSL and Capy and Corosio as the runtime. The other
+presets go the same way, each with a tree of its own:
+
+| Preset    | Tree             | What is different                                 |
+|-----------|------------------|---------------------------------------------------|
+| `release` | `build-release/` | a release build                                   |
+| `asan`    | `build-asan/`    | AddressSanitizer and UBSan, the libraries as well |
+| `tsan`    | `build-tsan/`    | ThreadSanitizer, the libraries as well            |
+| `gcc`     | `build-gcc/`     | GCC and libstdc++, with what is in `/usr/local`   |
+
+The runtime, the TLS library and DNS over QUIC are not up to a preset: the program decides them, in
+[CMakeLists.txt](CMakeLists.txt), for both libraries.

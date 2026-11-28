@@ -9,27 +9,98 @@
         {
             "name": "base",
             "hidden": true,
-            "description": "clang, named explicitly because cc and c++ are GCC on this host; CMakeLists.txt takes care of libc++ and /opt/libc++",
+            "description": "The runtime, the TLS library and DNS over QUIC are not choices here: CMakeLists.txt decides them for both libraries",
             "generator": "Ninja",
             "cacheVariables": {
-                "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++",
-                "CMAKE_BUILD_TYPE": "Debug",
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+            }
+        },
+        {
+            "name": "clang",
+            "hidden": true,
+            "description": "clang, named explicitly because cc and c++ are GCC on this host; CMakeLists.txt takes care of libc++ and /opt/libc++",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
             }
         },
         {
             "name": "pinned",
             "displayName": "Debug, from the pins",
             "description": "The libraries at the commits CMakeLists.txt pins, fetched from GitHub. Keep this tree in build/, clangd reads its compile_commands.json",
+            "inherits": "clang",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release",
+            "displayName": "Release",
+            "inherits": "clang",
+            "binaryDir": "${sourceDir}/build-release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "asan",
+            "displayName": "AddressSanitizer + UBSan",
+            "description": "The libraries are built with the sanitizers as well, as the flags reach every directory",
+            "inherits": "clang",
+            "binaryDir": "${sourceDir}/build-asan",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+                "CMAKE_CXX_FLAGS": "-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+            }
+        },
+        {
+            "name": "tsan",
+            "displayName": "ThreadSanitizer",
+            "description": "For the tests that serve a site from a thread of its own. The libraries are built with it as well",
+            "inherits": "clang",
+            "binaryDir": "${sourceDir}/build-tsan",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_FLAGS": "-fsanitize=thread",
+                "CMAKE_CXX_FLAGS": "-fsanitize=thread"
+            }
+        },
+        {
+            "name": "gcc",
+            "displayName": "GCC, libstdc++",
+            "description": "GCC and its own standard library, with the Boost, spdlog and GoogleTest that the devcontainer has built with that in /usr/local",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build"
+            "binaryDir": "${sourceDir}/build-gcc",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
         }
     ],
     "buildPresets": [
         {
             "name": "pinned",
             "configurePreset": "pinned"
+        },
+        {
+            "name": "release",
+            "configurePreset": "release"
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan"
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan"
+        },
+        {
+            "name": "gcc",
+            "configurePreset": "gcc"
         }
     ],
     "testPresets": [
@@ -48,6 +119,26 @@
         {
             "name": "pinned",
             "configurePreset": "pinned",
+            "inherits": "base"
+        },
+        {
+            "name": "release",
+            "configurePreset": "release",
+            "inherits": "base"
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan",
+            "inherits": "base"
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan",
+            "inherits": "base"
+        },
+        {
+            "name": "gcc",
+            "configurePreset": "gcc",
             "inherits": "base"
         }
     ]
