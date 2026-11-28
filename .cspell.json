@@ -2,14 +2,18 @@
     "words": [
         "alpn",
         "anyhttp",
+        "asan",
         "ASIO",
         "capy",
         "cares",
         "corosio",
         "Eisenlohr",
+        "fsanitize",
+        "libstdc",
         "psedoc",
         "spdlog",
-        "SVCB"
+        "SVCB",
+        "tsan"
     ],
     "ignorePaths": [
         ".devcontainer/*",
