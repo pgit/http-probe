@@ -93,7 +93,13 @@ find_package(Boost 1.88 REQUIRED COMPONENTS program_options)
 # The program in a library of its own, for the tests to link. The warnings are not for the sources
 # from c-ares-async that the tests borrow, see test/CMakeLists.txt.
 #
-set(http_probe_warnings -Wall -Wextra -Werror -Wno-missing-designated-field-initializers)
+set(http_probe_warnings -Wall -Wextra -Werror)
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    list(APPEND http_probe_warnings -Wno-missing-designated-field-initializers)
+else()
+    # GCC has the designated initializers under the same warning as all the others.
+    list(APPEND http_probe_warnings -Wno-missing-field-initializers)
+endif()
 
 add_library(http_probe_core STATIC src/output.cpp src/prober.cpp src/routes.cpp)
 target_include_directories(http_probe_core PUBLIC src)

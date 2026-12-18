@@ -28,6 +28,7 @@
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <print>
 #include <ranges>
@@ -265,7 +266,11 @@ void parse_arguments(int argc, char** argv, const po::options_description& optio
       if (!list)
          throw std::invalid_argument(std::format("can't read '{}'", file));
       std::vector<std::string> skipped;
-      arguments.config.hosts.append_range(http_probe::read_hosts(list, skipped));
+      // Not append_range(), which the libstdc++ of GCC 14 does not have yet.
+      auto hosts = http_probe::read_hosts(list, skipped);
+      arguments.config.hosts.insert(arguments.config.hosts.end(),
+                                    std::make_move_iterator(hosts.begin()),
+                                    std::make_move_iterator(hosts.end()));
       for (const auto& line : skipped)
          std::println(stderr, "http-probe: skipping '{}': not a host name", line);
    }
